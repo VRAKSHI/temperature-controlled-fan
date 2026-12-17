@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this project, please cite it as below."
+title: "Temperature-Controlled Fan"
+authors:
+  - family-names: "K"
+    given-names: "Srinivas"
+  - family-names: "G K"
+    given-names: "Karthik"
+  - family-names: "C Joshi"
+    given-names: "Vignesh"
+  - family-names: "J"
+    given-names: "Vinay"
+  - family-names: "Reddy N R"
+    given-names: "Jayasimha"
+repository-code: "https://github.com/VRAKSHI/temperature-controlled-fan"
+abstract: "Raspberry Pi 5 fan controller using an LM35 sensor and MCP3008 ADC."
+keywords:
+  - Raspberry Pi
+  - LM35
+  - MCP3008
+  - PWM
+  - embedded systems
+license: MIT

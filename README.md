@@ -1,15 +1,30 @@
 # Temperature-Controlled Fan
 
-A Raspberry Pi temperature-controlled fan using an LM35 analog temperature
-sensor, an MCP3008 SPI ADC, and PWM fan control with hysteresis.
+![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg)
+![Platform](https://img.shields.io/badge/platform-Raspberry%20Pi%205-red.svg)
+![License](https://img.shields.io/badge/license-MIT-green.svg)
 
-## Features
+A Raspberry Pi 5 temperature-controlled DC fan using an LM35 analog temperature sensor, an MCP3008 10-bit SPI ADC, hysteresis, and GPIO PWM control.
 
-- Reads the LM35 through MCP3008 channel 0.
-- Averages several ADC samples to reduce noise.
-- Turns the fan on at the start threshold and off at a lower stop threshold.
-- Gradually increases PWM duty while the fan is on.
-- Includes hardware-independent tests for temperature and hysteresis behavior.
+## Highlights
+
+- LM35 temperature conversion: `T(°C) = (ADC × VREF / 1023) / 0.010`
+- MCP3008 channel selection and averaged ADC samples
+- Configurable hysteresis thresholds
+- PWM duty scaling from a minimum duty to 100%
+- Hardware-independent controller tests
+- Dry-run mode for Pi-independent verification
+- Original embedded-systems report and wiring documentation
+
+## Repository map
+
+| Path | Purpose |
+|---|---|
+| [`src/fan_controller.py`](src/fan_controller.py) | ADC conversion, hysteresis, PWM, CLI, and hardware entry point |
+| [`tests/test_control.py`](tests/test_control.py) | Hardware-independent unit tests |
+| [`docs/`](docs/) | Architecture and hardware/wiring notes |
+| [`report/`](report/) | Original project presentation/report |
+| [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | Automated build and test workflow |
 
 ## Hardware
 
@@ -46,8 +61,7 @@ temperature range and add appropriate signal conditioning if it could exceed
 that limit. This example PWM-switches a DC fan's power through a driver; it is
 not a 4-wire PC fan PWM-input circuit.
 
-Enable SPI with `sudo raspi-config` (Interface Options > SPI), then reboot if
-prompted.
+Enable SPI with `sudo raspi-config` (Interface Options → SPI), then reboot if prompted.
 
 ## Install
 
@@ -71,6 +85,13 @@ supported backend such as `pigpio` or `lgpio`.
 python src/fan_controller.py
 ```
 
+Hardware-independent demo:
+
+```bash
+python src/fan_controller.py --dry-run --once
+python src/fan_controller.py --dry-run
+```
+
 Defaults in `src/fan_controller.py`:
 
 - ADC channel: `0`
@@ -80,9 +101,26 @@ Defaults in `src/fan_controller.py`:
 - Reach full duty at: `45 °C`
 - Sensor reference voltage: `3.3 V`
 
-Adjust thresholds and wiring constants in the script for your build. The LM35
-conversion assumes its nominal 10 mV/°C output and the MCP3008's 10-bit range.
-Confirm the reference voltage and sensor calibration for your hardware.
+The defaults in `src/fan_controller.py` use 30 °C to start and 28 °C to stop.
+The original project report discusses a 27 °C threshold-based experiment,
+so use the CLI or environment variables to match the hardware configuration
+you physically tested.
+
+Supported overrides:
+
+```text
+--channel 0
+--pin 18
+--start-temp 27
+--stop-temp 27
+--full-speed-temp 45
+--dry-run
+--once
+```
+
+Environment variables include `FAN_ADC_CHANNEL`, `FAN_GPIO_PIN`, `FAN_VREF`,
+`FAN_SAMPLE_COUNT`, `FAN_LOOP_INTERVAL`, `FAN_START_TEMP_C`,
+`FAN_STOP_TEMP_C`, `FAN_FULL_SPEED_TEMP_C`, and `FAN_MIN_DUTY`.
 
 ## Test
 
@@ -91,6 +129,29 @@ The unit tests do not require Raspberry Pi hardware:
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+Or use the Makefile:
+
+```bash
+make test
+make dry-run
+```
+
+## Safety and calibration
+
+- Never connect a fan directly to a GPIO pin.
+- Use a flyback diode for an inductive brushed DC motor where appropriate.
+- Supply a fan from a separate supply rated for its voltage and inrush current.
+- Verify that LM35, MCP3008, and Raspberry Pi grounds are common.
+- Calibrate with a trusted thermometer and account for LM35 self-heating.
+- The MCP3008 analog input must remain within `0 V` to `VREF`.
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Hardware and wiring](docs/HARDWARE.md)
+- [Usage and calibration](docs/USAGE.md)
+- [Original project report](report/EMBEDDED_SYSTEMS.pdf)
 
 ## Troubleshooting
 

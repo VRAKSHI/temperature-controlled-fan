@@ -1,0 +1,21 @@
+name: Bug report
+description: Report incorrect control or hardware behavior
+labels: ["bug"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Describe the incorrect behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Include command, thresholds, ADC channel, and GPIO pin.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include Raspberry Pi OS, Pi model, fan, ADC, and sensor revisions.

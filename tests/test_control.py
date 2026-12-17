@@ -1,6 +1,10 @@
 import unittest
 
-from src.fan_controller import adc_to_temperature, fan_state_and_duty
+from src.fan_controller import (
+    ControllerConfig,
+    adc_to_temperature,
+    fan_state_and_duty,
+)
 
 
 class AdcConversionTests(unittest.TestCase):
@@ -29,6 +33,16 @@ class FanControlTests(unittest.TestCase):
         _, max_duty = fan_state_and_duty(50.0, True)
         self.assertLess(low_duty, high_duty)
         self.assertEqual(max_duty, 1.0)
+
+    def test_invalid_temperatures_are_rejected(self):
+        with self.assertRaises(ValueError):
+            fan_state_and_duty(float("nan"), False)
+
+    def test_controller_config_validation(self):
+        config = ControllerConfig(stop_temp_c=29.0, start_temp_c=30.0)
+        config.validate()
+        with self.assertRaises(ValueError):
+            ControllerConfig(stop_temp_c=30.0, start_temp_c=30.0).validate()
 
 
 if __name__ == "__main__":
